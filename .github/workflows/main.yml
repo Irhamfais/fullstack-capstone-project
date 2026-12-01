@@ -1,0 +1,45 @@
+name: Lint and Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint_js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - name: Install JSHint
+        run: npm install jshint
+      - name: Lint JavaScript files
+        run: |
+          npx jshint giftlink-backend/app.js
+          npx jshint giftlink-backend/models/db.js
+          npx jshint giftlink-backend/routes/giftRoutes.js
+          npx jshint giftlink-backend/routes/searchRoutes.js
+          npx jshint giftlink-backend/routes/authRoutes.js
+          npx jshint sentiment/index.js
+      - name: Linting completed
+        run: echo "Linting completed successfully"
+
+  client_build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - name: Install dependencies and build
+        run: |
+          cd giftlink-frontend
+          npm install
+          CI=false npm run build
+      - name: Build completed
+        run: echo "Client build completed successfully"
